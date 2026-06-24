@@ -1,18 +1,26 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import logo from '../assets/hero.png';
 import useCart from '../hooks/useCart';
+import { MdLocationOn } from 'react-icons/md';
 
-export default function Header() {
+export default function Header({ isLoggedIn , setIsLoggedIn }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const navigate = useNavigate();
   const { cart } = useCart();
   const cartCount = Object.values(cart).reduce((total, item) => total + item.quantity, 0);
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    navigate('/login');
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-green-100">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center
+           overflow-hidden rounded-md bg-green-100">
             <img src={logo} alt="Blinkit" className="h-full w-full object-cover" />
           </span>
           <span className="hidden leading-tight sm:block">
@@ -20,9 +28,11 @@ export default function Header() {
             <span className="block text-xs font-semibold text-green-700">Fresh groceries</span>
           </span>
         </Link>
-
+         
         <div className="hidden min-w-36 leading-tight md:block">
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Deliver to</p>
+          <MdLocationOn className="absolute
+           -left-5 top-1/2 -translate-y-1/2 text-green-700" /> 
           <p className="truncate text-sm font-bold text-gray-950">My location</p>
         </div>
 
@@ -35,16 +45,32 @@ export default function Header() {
           />
         </label>
 
+    
         <div className="ml-auto hidden items-center gap-3 md:flex">
+    
+ <p>     {isLoggedIn}</p>
+      {isLoggedIn ? (
+      
           <button
             className="h-11 rounded-md border border-gray-200 px-5 text-sm font-bold text-gray-900 transition hover:border-gray-300 hover:bg-gray-50"
             type="button"
-          >
-            Login
+          onClick={handleLogout}
+         >
+            Logout
           </button>
-          <button
+      ) : (
+          <Link
+            to="/login"
             className="relative h-11 rounded-md bg-green-600 px-5 text-sm font-bold text-white transition hover:bg-green-700"
-            type="button"
+          >
+           login
+          </Link>
+      )}
+        </div>
+
+         <Link
+            to="/cart"
+            className="relative h-11 rounded-md bg-green-600 px-5 text-sm font-bold text-white transition hover:bg-green-700"
           >
             My Cart
             {cartCount > 0 && (
@@ -52,8 +78,7 @@ export default function Header() {
                 {cartCount}
               </span>
             )}
-          </button>
-        </div>
+          </Link>
 
         <button
           className="ml-auto h-10 rounded-md border border-gray-200 px-3 text-sm font-bold text-gray-900 md:hidden"
@@ -82,18 +107,18 @@ export default function Header() {
               <p className="text-sm font-bold text-gray-950">My location</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <button
+              <Link
+                to="/login"
                 className="h-11 rounded-md border border-gray-200 text-sm font-bold text-gray-900"
-                type="button"
               >
                 Login
-              </button>
-              <button
+              </Link>
+              <Link
+                to="/cart"
                 className="h-11 rounded-md bg-green-600 text-sm font-bold text-white"
-                type="button"
               >
                 My Cart{cartCount > 0 ? ` (${cartCount})` : ''}
-              </button>
+              </Link>
             </div>
           </div>
         )}
